@@ -1065,7 +1065,13 @@ function App() {
         <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.9)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", zIndex: 9999, padding: "16px" }}>
           <button onClick={() => { setSelectedMovie(null); setShowComments(null); setShowTip(false); }} style={{ position: "absolute", top: "16px", right: "16px", background: "var(--red)", color: "white", border: "none", borderRadius: "50%", width: "40px", height: "40px", fontSize: "20px", cursor: "pointer" }}>✕</button>
           <div style={{ maxWidth: "800px", width: "100%" }}>
-            <video src={`${STREAM_URL}${encodeURIComponent(selectedMovie.videoUrl)}`} poster={selectedMovie.posterUrl} controls autoPlay style={{ width: "100%", maxHeight: "60vh", borderRadius: "8px", background: "#000" }} onPlay={() => trackView(selectedMovie.id)} onTimeUpdate={(e) => handleTimeUpdate(e, selectedMovie)} />
+            <video src={`${STREAM_URL}${encodeURIComponent(selectedMovie.videoUrl)}`} poster={selectedMovie.posterUrl} controls autoPlay style={{ width: "100%", maxHeight: "60vh", borderRadius: "8px", background: "#000" }} onPlay={() => trackView(selectedMovie.id)} onTimeUpdate={(e) => handleTimeUpdate(e, selectedMovie)}>
+  <track kind="subtitles" src={`https://api.naijaflix.site/subtitles/${selectedMovie.id}/en.vtt`} srcLang="en" label="English" default />
+  <track kind="subtitles" src={`https://api.naijaflix.site/subtitles/${selectedMovie.id}/yo.vtt`} srcLang="yo" label="Yoruba" />
+  <track kind="subtitles" src={`https://api.naijaflix.site/subtitles/${selectedMovie.id}/ha.vtt`} srcLang="ha" label="Hausa" />
+  <track kind="subtitles" src={`https://api.naijaflix.site/subtitles/${selectedMovie.id}/ig.vtt`} srcLang="ig" label="Igbo" />
+  <track kind="subtitles" src={`https://api.naijaflix.site/subtitles/${selectedMovie.id}/fr.vtt`} srcLang="fr" label="French" />
+</video>
             <div style={{ marginTop: "12px", display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
               <h2 style={{ fontSize: "18px", flex: 1, display: "flex", alignItems: "center", gap: "6px" }}>{selectedMovie.title}{verifiedCreators[selectedMovie.creator_id] && <VerifiedBadge size={16} />}</h2>
               <button onClick={() => toggleLike(selectedMovie.id)} style={{ padding: "8px 12px", background: likedMovies.includes(selectedMovie.id) ? "var(--red)" : "transparent", color: likedMovies.includes(selectedMovie.id) ? "white" : "var(--text)", border: "1px solid var(--border)", borderRadius: "6px", cursor: "pointer" }}>{likedMovies.includes(selectedMovie.id) ? "❤️" : "🤍"} {likeCounts[selectedMovie.id] || 0}</button>
