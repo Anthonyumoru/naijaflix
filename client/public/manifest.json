@@ -1,6 +1,6 @@
 {
   "name": "NaijaFlix",
-  "short_name": "MovieBox",
+  "short_name": "NaijaFlix",
   "description": "Stream and upload movies",
   "start_url": "/",
   "display": "standalone",
