@@ -1299,7 +1299,7 @@ borderRadius: "12px", background: msg.username === user?.username ? "#1DA1F2" : 
         </div>
       )}
 
-      <div style={{ textAlign: "center", padding: "20px", fontSize: "13px", color: "#888" }}>© 2026 NaijaFlix. All rights reserved.</div>
+      <div style={{ textAlign: "center", padding: "20px", fontSize: "13px", color: "#888" }}>© 2027 NaijaFlix. All rights reserved.</div>
     </div>
     </ErrorBoundary>
   );
