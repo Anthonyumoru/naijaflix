@@ -1177,10 +1177,6 @@ function App() {
           </div>
         </div>
       )}
-
-      **The parser is now unbalanced — an unclosed `{` or `<div>` earlier in the file, so it dies at the very last tag.** Since the damage is in the chat region you've been editing, replace everything from the line `      {showChat && (` down to the final `export default App;` with this verified, balanced block:
-
-```jsx
       {showChat && (
         <div style={{ position: "fixed", bottom: 0, right: 0, width: "340px", maxHeight: "480px", background: "var(--card)", border: "1px solid var(--border)", borderRadius: "12px 12px 0 0", display: "flex", flexDirection: "column", zIndex: 9998, boxShadow: "0 -4px 20px rgba(0,0,0,0.3)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 16px", borderBottom: "1px solid var(--border)" }}>
