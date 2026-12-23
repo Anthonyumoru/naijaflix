@@ -100,6 +100,7 @@ function App() {
   const [banks, setBanks] = useState([]);
   const [verifiedCreators, setVerifiedCreators] = useState({});
   const [showProfile, setShowProfile] = useState(false);
+  const [viewedUser, setViewedUser] = useState(null);
   const [isVerifiedCreator, setIsVerifiedCreator] = useState(false);
   const [registerLoading, setRegisterLoading] = useState(false);
   const [payoutLoading, setPayoutLoading] = useState(false);
@@ -400,6 +401,13 @@ function App() {
     if (!chatWsRef.current || chatWsRef.current.readyState !== WebSocket.OPEN) { alert("⚠️ Chat not connected."); return; }
     chatWsRef.current.send(JSON.stringify({ type: "delete", messageId: msgId, username: user.username, isAdmin: !!adminKey }));
     setChatMessages((prev) => prev.filter((m) => m.id !== msgId));
+  };
+
+  // VIEW USER PROFILE (tap an avatar in chat)
+  const viewUserProfile = (username, avatar) => {
+    if (!username) return;
+    if (user && username === user.username) { setShowProfile(true); return; }
+    setViewedUser({ username, avatar: avatar || "" });
   };
 
   // PRIVATE 1-ON-1 CHAT FUNCTIONS
@@ -947,6 +955,19 @@ function App() {
         </div>
       )}
 
+      {viewedUser && (
+        <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.7)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 9999 }} onClick={() => setViewedUser(null)}>
+          <div style={{ background: "var(--card)", borderRadius: "12px", padding: "24px", maxWidth: "350px", width: "90%", border: "1px solid var(--border)", textAlign: "center" }} onClick={(e) => e.stopPropagation()}>
+            <button onClick={() => setViewedUser(null)} style={{ float: "right", background: "var(--red)", color: "white", border: "none", borderRadius: "50%", width: "32px", height: "32px", cursor: "pointer", fontSize: "16px" }}>✕</button>
+            <div style={{ width: "80px", height: "80px", margin: "0 auto 12px" }}>
+              {viewedUser.avatar ? <img src={viewedUser.avatar} alt="profile" style={{ width: "80px", height: "80px", borderRadius: "50%", objectFit: "cover", border: "2px solid var(--border)" }} /> : <div style={{ width: "80px", height: "80px", borderRadius: "50%", background: "var(--bg)", display: "flex", alignItems: "center", justifyContent: "center", border: "2px solid var(--border)" }}><span style={{ fontSize: "36px" }}>👤</span></div>}
+            </div>
+            <h2 style={{ fontSize: "18px", marginBottom: "16px" }}>@{viewedUser.username}</h2>
+            <button onClick={() => { const u = viewedUser; setViewedUser(null); openPrivateChat({ username: u.username, avatar: u.avatar }); }} style={{ width: "100%", padding: "12px", background: "var(--red)", color: "white", border: "none", borderRadius: "8px", cursor: "pointer", fontWeight: "600", fontSize: "14px" }}>💬 Send Message</button>
+          </div>
+        </div>
+      )}
+
       {showResetPassword && (
         <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.7)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 9999 }}>
           <div style={{ background: "var(--card)", borderRadius: "12px", padding: "16px", maxWidth: "420px", width: "90%", border: "1px solid var(--border)" }}>
@@ -1172,14 +1193,14 @@ function App() {
           </div>
           <div ref={chatMessagesRef} style={{ flex: 1, overflowY: "auto", padding: "12px", display: "flex", flexDirection: "column", gap: "8px" }}>
             {chatMessages.length === 0 ? (
-              <p style={{ color: "#888", fontSize: "13px", textAlign: "center", marginTop: "20px" }}>No messages yet. Say hi! 👋<br /><span style={{ fontSize: "11px" }}>Tap a user's avatar to chat privately.</span></p>
+              <p style={{ color: "#888", fontSize: "13px", textAlign: "center", marginTop: "20px" }}>No messages yet. Say hi! 👋<br /><span style={{ fontSize: "11px" }}>Tap a user's avatar to view their profile.</span></p>
             ) : (
               chatMessages.map((msg, i) => (
                 <div key={msg.id || i} style={{ display: "flex", gap: "8px", flexDirection: msg.username === user?.username ? "row-reverse" : "row" }}>
                   {msg.avatar ? (
-                    <img src={msg.avatar} alt="" onClick={() => openPrivateChat({ username: msg.username, avatar: msg.avatar })} title={`Chat privately with @${msg.username}`} style={{ width: "28px", height: "28px", borderRadius: "50%", objectFit: "cover", flexShrink: 0, cursor: "pointer", border: msg.username === user?.username ? "2px solid var(--red)" : "2px solid transparent", transition: "transform 0.15s" }} onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.15)")} onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")} />
+                    <img src={msg.avatar} alt="" onClick={() => viewUserProfile(msg.username, msg.avatar)} title={`View @${msg.username}'s profile`} style={{ width: "28px", height: "28px", borderRadius: "50%", objectFit: "cover", flexShrink: 0, cursor: "pointer", border: msg.username === user?.username ? "2px solid var(--red)" : "2px solid transparent", transition: "transform 0.15s" }} onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.15)")} onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")} />
                   ) : (
-                    <div onClick={() => openPrivateChat({ username: msg.username, avatar: "" })} title={`Chat privately with @${msg.username}`} style={{ width: "28px", height: "28px", borderRadius: "50%", background: "var(--bg)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "14px", flexShrink: 0, cursor: "pointer", border: msg.username === user?.username ? "2px solid var(--red)" : "2px solid transparent", transition: "transform 0.15s" }} onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.15)")} onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}>👤</div>
+                    <div onClick={() => viewUserProfile(msg.username, "")} title={`View @${msg.username}'s profile`} style={{ width: "28px", height: "28px", borderRadius: "50%", background: "var(--bg)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "14px", flexShrink: 0, cursor: "pointer", border: msg.username === user?.username ? "2px solid var(--red)" : "2px solid transparent", transition: "transform 0.15s" }} onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.15)")} onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}>👤</div>
                   )}
                   <div style={{ maxWidth: "220px" }}>
                     <span style={{ fontSize: "11px", color: "#888" }}>@{msg.username}</span>
@@ -1211,6 +1232,7 @@ function App() {
           {voiceNoteSending && !isRecording && <div style={{ padding: "10px 16px", textAlign: "center", background: "rgba(229,9,20,0.1)", borderTop: "1px solid var(--border)" }}><span style={{ fontSize: "13px", color: "#e50914" }}>📤 Sending voice note...</span></div>}
           {user ? (
             <div style={{ display: "flex", gap: "8px", padding: "12px", borderTop: "1px solid var(--border)" }}>
+              <input type="text" placeholder="Type a message..." value={chatInput} onChange={(e) => setChatInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") sendChatMessage(); }} disabled={isRecording} style={{ flex:Pick
               <input type="text" placeholder="Type a message..." value={chatInput} onChange={(e) => setChatInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") sendChatMessage(); }} disabled={isRecording} style={{ flex: 1, padding: "10px", borderRadius: "20px", border: "1px solid var(--border)", background: "var(--bg)", color: "var(--text)", opacity: isRecording ? 0.5 : 1 }} />
               <button onClick={isRecording ? stopVoiceNote : startVoiceNote} disabled={voiceNoteSending} title={isRecording ? "Stop & send" : "Record voice note"} style={{ padding: "10px 14px", background: isRecording ? "#e50914" : "var(--bg)", color: isRecording ? "white" : "var(--text)", border: "1px solid " + (isRecording ? "#e50914" : "var(--border)"), borderRadius: "50%", cursor: "pointer", fontSize: "16px", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", width: "40px", height: "40px", opacity: voiceNoteSending ? 0.5 : 1 }}>{isRecording ? "⏹️" : "🎤"}</button>
               <label title="Send audio file (MP3, WAV, OGG, M4A)" style={{ padding: "10px 14px", background: "var(--bg)", color: "var(--text)", border: "1px solid var(--border)", borderRadius: "50%", cursor: "pointer", fontSize: "16px", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", width: "40px", height: "40px", opacity: voiceNoteSending ? 0.5 : 1 }}>🎵<input type="file" accept="audio/*" onChange={sendChatAudioFile} disabled={voiceNoteSending || isRecording} style={{ display: "none" }} /></label>
@@ -1259,8 +1281,7 @@ function App() {
                             <audio id={`pvoice-${msg.id || i}`} src={msg.audio} preload="none" onEnded={() => setPlayingId(null)} style={{ display: "none" }} />
                           </div>
                         ) : (
-                          <p style={{ fontSize: "14px", padding: "8px 12px",
-borderRadius: "12px", background: msg.username === user?.username ? "#1DA1F2" : "var(--bg)", color: msg.username === user?.username ? "white" : "var(--text)", wordBreak: "break-word" }}>{msg.text}</p>
+                          <p style={{ fontSize: "14px", padding: "8px 12px", borderRadius: "12px", background: msg.username === user?.username ? "#1DA1F2" : "var(--bg)", color: msg.username === user?.username ? "white" : "var(--text)", wordBreak: "break-word" }}>{msg.text}</p>
                         )}
                         {!msg.isVoice && !msg.isSystem && (
                           <button onClick={() => copyMessage(msg)} style={{ background: "transparent", border: "none", color: copiedMsgId === msg.id ? "#4CAF50" : "#888", cursor: "pointer", fontSize: "11px", padding: "2px 4px", marginTop: "2px" }}>
