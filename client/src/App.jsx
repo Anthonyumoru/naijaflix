@@ -1178,6 +1178,9 @@ function App() {
         </div>
       )}
 
+      **The parser is now unbalanced — an unclosed `{` or `<div>` earlier in the file, so it dies at the very last tag.** Since the damage is in the chat region you've been editing, replace everything from the line `      {showChat && (` down to the final `export default App;` with this verified, balanced block:
+
+```jsx
       {showChat && (
         <div style={{ position: "fixed", bottom: 0, right: 0, width: "340px", maxHeight: "480px", background: "var(--card)", border: "1px solid var(--border)", borderRadius: "12px 12px 0 0", display: "flex", flexDirection: "column", zIndex: 9998, boxShadow: "0 -4px 20px rgba(0,0,0,0.3)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 16px", borderBottom: "1px solid var(--border)" }}>
@@ -1238,6 +1241,7 @@ function App() {
               <button onClick={sendChatMessage} disabled={isRecording} style={{ padding: "10px 16px", background: "var(--red)", color: "white", border: "none", borderRadius: "20px", cursor: "pointer", fontWeight: "600", opacity: isRecording ? 0.5 : 1 }}>Send</button>
             </div>
           ) : <div style={{ padding: "12px", textAlign: "center", borderTop: "1px solid var(--border)" }}><p style={{ fontSize: "13px", color: "#888" }}>Please login to chat</p></div>}
+        </div>
       )}
 
       {/* PRIVATE 1-ON-1 CHAT MODAL */}
