@@ -179,6 +179,13 @@ function App() {
     { emoji: "🔥", label: "Thrill", cats: ["Action", "Drama"] },
     { emoji: "📱", label: "Quick", cats: ["Shorts"] },
   ];
+  
+  const isVerifiedUser = (username) => {
+    if (!username) return false;
+    if (verifiedUsernames[username]) return true;
+    const u = String(username).toLowerCase();
+    return Object.values(verifiedCreators).some(n => n && String(n).toLowerCase() === u);
+  };
 
   useEffect(() => {
     const token = getToken();
@@ -2311,7 +2318,6 @@ function App() {
           </div>
         </div>
       )}
-      
       {showLive && (
         <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.9)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", zIndex: 9999, padding: "16px" }}>
           <button onClick={closeLive} style={{ position: "absolute", top: "16px", right: "16px", background: "var(--red)", color: "white", border: "none", borderRadius: "50%", width: "40px", height: "40px", fontSize: "20px", cursor: "pointer" }}>✕</button>
