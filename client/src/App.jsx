@@ -100,9 +100,7 @@ function App() {
   const [banks, setBanks] = useState([]);
   const [verifiedCreators, setVerifiedCreators] = useState({});
   const [showProfile, setShowProfile] = useState(false);
-  const [viewedUser, setViewedUser] = useState(null);
-  const [verifiedUsernames, setVerifiedUsernames] = useState({});
-  const [verifiedUsernames, setVerifiedUsernames] = useState({});
+  const [isVerifiedCreator, setIsVerifiedCreator] = useState(false);
   const [registerLoading, setRegisterLoading] = useState(false);
   const [payoutLoading, setPayoutLoading] = useState(false);
   const [approveLoading, setApproveLoading] = useState(false);
@@ -179,17 +177,7 @@ function App() {
     { emoji: "📱", label: "Quick", cats: ["Shorts"] },
   ];
 
-  const isVerifiedUser = (username) => {
-    if (!username) return false;
-    if (verifiedUsernames[username]) return true;
-    const u = String(username).toLowerCase();
-    return Object.values(verifiedCreators).some(n => n && String(n).toLowerCase() === u);
-  };
-
   useEffect(() => {
-    
-
-  
     const token = getToken();
     if (!token) return;
     fetch(`${AUTH_API}/me`, { headers: { "Authorization": `Bearer ${token}` } })
@@ -412,13 +400,6 @@ function App() {
     if (!chatWsRef.current || chatWsRef.current.readyState !== WebSocket.OPEN) { alert("⚠️ Chat not connected."); return; }
     chatWsRef.current.send(JSON.stringify({ type: "delete", messageId: msgId, username: user.username, isAdmin: !!adminKey }));
     setChatMessages((prev) => prev.filter((m) => m.id !== msgId));
-  };
-
-  // VIEW USER PROFILE (tap an avatar in chat)
-  const viewUserProfile = (username, avatar) => {
-    if (!username) return;
-    if (user && username === user.username) { setShowProfile(true); return; }
-    setViewedUser({ username, avatar: avatar || "" });
   };
 
   // PRIVATE 1-ON-1 CHAT FUNCTIONS
@@ -966,19 +947,6 @@ function App() {
         </div>
       )}
 
-      {viewedUser && (
-        <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.7)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 9999 }} onClick={() => setViewedUser(null)}>
-          <div style={{ background: "var(--card)", borderRadius: "12px", padding: "24px", maxWidth: "350px", width: "90%", border: "1px solid var(--border)", textAlign: "center" }} onClick={(e) => e.stopPropagation()}>
-            <button onClick={() => setViewedUser(null)} style={{ float: "right", background: "var(--red)", color: "white", border: "none", borderRadius: "50%", width: "32px", height: "32px", cursor: "pointer", fontSize: "16px" }}>✕</button>
-            <div style={{ width: "80px", height: "80px", margin: "0 auto 12px" }}>
-              {viewedUser.avatar ? <img src={viewedUser.avatar} alt="profile" style={{ width: "80px", height: "80px", borderRadius: "50%", objectFit: "cover", border: "2px solid var(--border)" }} /> : <div style={{ width: "80px", height: "80px", borderRadius: "50%", background: "var(--bg)", display: "flex", alignItems: "center", justifyContent: "center", border: "2px solid var(--border)" }}><span style={{ fontSize: "36px" }}>👤</span></div>}
-            </div>
-            <h2 style={{ fontSize: "18px", marginBottom: "16px" }}>@{viewedUser.username}</h2>
-            <button onClick={() => { const u = viewedUser; setViewedUser(null); openPrivateChat({ username: u.username, avatar: u.avatar }); }} style={{ width: "100%", padding: "12px", background: "var(--red)", color: "white", border: "none", borderRadius: "8px", cursor: "pointer", fontWeight: "600", fontSize: "14px" }}>💬 Send Message</button>
-          </div>
-        </div>
-      )}
-
       {showResetPassword && (
         <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.7)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 9999 }}>
           <div style={{ background: "var(--card)", borderRadius: "12px", padding: "16px", maxWidth: "420px", width: "90%", border: "1px solid var(--border)" }}>
@@ -1188,6 +1156,7 @@ function App() {
           </div>
         </div>
       )}
+
       {showChat && (
         <div style={{ position: "fixed", bottom: 0, right: 0, width: "340px", maxHeight: "480px", background: "var(--card)", border: "1px solid var(--border)", borderRadius: "12px 12px 0 0", display: "flex", flexDirection: "column", zIndex: 9998, boxShadow: "0 -4px 20px rgba(0,0,0,0.3)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 16px", borderBottom: "1px solid var(--border)" }}>
@@ -1203,17 +1172,17 @@ function App() {
           </div>
           <div ref={chatMessagesRef} style={{ flex: 1, overflowY: "auto", padding: "12px", display: "flex", flexDirection: "column", gap: "8px" }}>
             {chatMessages.length === 0 ? (
-              <p style={{ color: "#888", fontSize: "13px", textAlign: "center", marginTop: "20px" }}>No messages yet. Say hi! 👋<br /><span style={{ fontSize: "11px" }}>Tap a user's avatar to view their profile.</span></p>
+              <p style={{ color: "#888", fontSize: "13px", textAlign: "center", marginTop: "20px" }}>No messages yet. Say hi! 👋<br /><span style={{ fontSize: "11px" }}>Tap a user's avatar to chat privately.</span></p>
             ) : (
               chatMessages.map((msg, i) => (
                 <div key={msg.id || i} style={{ display: "flex", gap: "8px", flexDirection: msg.username === user?.username ? "row-reverse" : "row" }}>
                   {msg.avatar ? (
-                    <img src={msg.avatar} alt="" onClick={() => viewUserProfile(msg.username, msg.avatar)} title={`View @${msg.username}'s profile`} style={{ width: "28px", height: "28px", borderRadius: "50%", objectFit: "cover", flexShrink: 0, cursor: "pointer", border: msg.username === user?.username ? "2px solid var(--red)" : "2px solid transparent", transition: "transform 0.15s" }} onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.15)")} onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")} />
+                    <img src={msg.avatar} alt="" onClick={() => openPrivateChat({ username: msg.username, avatar: msg.avatar })} title={`Chat privately with @${msg.username}`} style={{ width: "28px", height: "28px", borderRadius: "50%", objectFit: "cover", flexShrink: 0, cursor: "pointer", border: msg.username === user?.username ? "2px solid var(--red)" : "2px solid transparent", transition: "transform 0.15s" }} onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.15)")} onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")} />
                   ) : (
-                    <div onClick={() => viewUserProfile(msg.username, "")} title={`View @${msg.username}'s profile`} style={{ width: "28px", height: "28px", borderRadius: "50%", background: "var(--bg)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "14px", flexShrink: 0, cursor: "pointer", border: msg.username === user?.username ? "2px solid var(--red)" : "2px solid transparent", transition: "transform 0.15s" }} onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.15)")} onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}>👤</div>
+                    <div onClick={() => openPrivateChat({ username: msg.username, avatar: "" })} title={`Chat privately with @${msg.username}`} style={{ width: "28px", height: "28px", borderRadius: "50%", background: "var(--bg)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "14px", flexShrink: 0, cursor: "pointer", border: msg.username === user?.username ? "2px solid var(--red)" : "2px solid transparent", transition: "transform 0.15s" }} onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.15)")} onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}>👤</div>
                   )}
                   <div style={{ maxWidth: "220px" }}>
-                    <span style={{ fontSize: "11px", color: "#888", display: "inline-flex", alignItems: "center", gap: "3px" }}>@{msg.username}{isVerifiedUser(msg.username) && <VerifiedBadge size={11} />}</span>
+                    <span style={{ fontSize: "11px", color: "#888" }}>@{msg.username}</span>
                     {msg.isVoice && msg.audio ? (
                       <div style={{ display: "flex", alignItems: "center", gap: "8px", padding: "10px 12px", borderRadius: "12px", background: msg.username === user?.username ? "var(--red)" : "var(--bg)", color: msg.username === user?.username ? "white" : "var(--text)" }}>
                         <button onClick={() => { const el = document.getElementById(`voice-${msg.id || i}`); if (el) { if (playingId === (msg.id || i)) { el.pause(); setPlayingId(null); } else { if (playingVoiceId.current) { const prev = document.getElementById(`voice-${playingVoiceId.current}`); if (prev) prev.pause(); } el.play(); setPlayingId(msg.id || i); playingVoiceId.current = msg.id || i; } } }} style={{ background: msg.username === user?.username ? "rgba(255,255,255,0.2)" : "var(--red)", color: "white", border: "none", borderRadius: "50%", width: "32px", height: "32px", cursor: "pointer", fontSize: "14px", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>{playingId === (msg.id || i) ? "⏸️" : "▶️"}</button>
@@ -1279,7 +1248,7 @@ function App() {
                     <>
                       {msg.avatar ? <img src={msg.avatar} alt="" style={{ width: "24px", height: "24px", borderRadius: "50%", objectFit: "cover", flexShrink: 0 }} /> : <div style={{ width: "24px", height: "24px", borderRadius: "50%", background: "var(--bg)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "12px", flexShrink: 0 }}>👤</div>}
                       <div style={{ maxWidth: "220px" }}>
-                        <span style={{ fontSize: "11px", color: "#888", display: "inline-flex", alignItems: "center", gap: "3px" }}>@{msg.username}{isVerifiedUser(msg.username) && <VerifiedBadge size={11} />}</span>
+                        <span style={{ fontSize: "11px", color: "#888" }}>@{msg.username}</span>
                         {msg.isVoice && msg.audio ? (
                           <div style={{ display: "flex", alignItems: "center", gap: "8px", padding: "10px 12px", borderRadius: "12px", background: msg.username === user?.username ? "#1DA1F2" : "var(--bg)", color: msg.username === user?.username ? "white" : "var(--text)" }}>
                             <button onClick={() => { const el = document.getElementById(`pvoice-${msg.id || i}`); if (el) { if (playingId === `p${msg.id || i}`) { el.pause(); setPlayingId(null); } else { el.play(); setPlayingId(`p${msg.id || i}`); } } }} style={{ background: msg.username === user?.username ? "rgba(255,255,255,0.2)" : "#1DA1F2", color: "white", border: "none", borderRadius: "50%", width: "28px", height: "28px", cursor: "pointer", fontSize: "12px", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>{playingId === `p${msg.id || i}` ? "⏸️" : "▶️"}</button>
@@ -1290,7 +1259,8 @@ function App() {
                             <audio id={`pvoice-${msg.id || i}`} src={msg.audio} preload="none" onEnded={() => setPlayingId(null)} style={{ display: "none" }} />
                           </div>
                         ) : (
-                          <p style={{ fontSize: "14px", padding: "8px 12px", borderRadius: "12px", background: msg.username === user?.username ? "#1DA1F2" : "var(--bg)", color: msg.username === user?.username ? "white" : "var(--text)", wordBreak: "break-word" }}>{msg.text}</p>
+                          <p style={{ fontSize: "14px", padding: "8px 12px",
+borderRadius: "12px", background: msg.username === user?.username ? "#1DA1F2" : "var(--bg)", color: msg.username === user?.username ? "white" : "var(--text)", wordBreak: "break-word" }}>{msg.text}</p>
                         )}
                         {!msg.isVoice && !msg.isSystem && (
                           <button onClick={() => copyMessage(msg)} style={{ background: "transparent", border: "none", color: copiedMsgId === msg.id ? "#4CAF50" : "#888", cursor: "pointer", fontSize: "11px", padding: "2px 4px", marginTop: "2px" }}>
