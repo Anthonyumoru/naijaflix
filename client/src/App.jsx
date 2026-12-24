@@ -101,7 +101,6 @@ function App() {
   const [verifiedCreators, setVerifiedCreators] = useState({});
   const [showProfile, setShowProfile] = useState(false);
   const [viewedUser, setViewedUser] = useState(null);
-  const [verifiedCreators, setVerifiedCreators] = useState({});
   const [verifiedUsernames, setVerifiedUsernames] = useState({});
   const [registerLoading, setRegisterLoading] = useState(false);
   const [payoutLoading, setPayoutLoading] = useState(false);
